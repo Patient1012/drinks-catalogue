@@ -118,6 +118,22 @@ flutter pub get
 flutter run
 ```
 
+### Running on Linux desktop
+
+Desktop platforms use `sqflite_common_ffi` automatically, so the same database
+code works on Linux, macOS, and Windows.
+
+Flutter's Linux build also needs Ninja and the GTK 3 development headers. On
+openSUSE:
+
+```bash
+sudo zypper install ninja gtk3-devel
+```
+
+On Debian/Ubuntu the equivalents are `ninja-build` and `libgtk-3-dev`. After
+installing them, `flutter doctor` should report the Linux toolchain as ready and
+`flutter run -d linux` will build and launch the app.
+
 Static analysis and tests:
 
 ```bash

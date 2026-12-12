@@ -8,9 +8,12 @@
 /// database, while the running application uses the default on-device database.
 library;
 
+import 'dart:io' show Platform;
+
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart' show databaseFactorySqflitePlugin;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../models/reviewer.dart';
 
@@ -41,9 +44,25 @@ class DatabaseService {
     return _database ??= await _openDatabase();
   }
 
+  /// Returns the database factory to use.
+  ///
+  /// Android and iOS use the native `sqflite` implementation. Desktop platforms
+  /// (Linux, macOS, Windows) use the FFI implementation, which needs a one-time
+  /// initialisation before it can open a database.
+  DatabaseFactory _resolveFactory() {
+    if (_factory != null) {
+      return _factory;
+    }
+    if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
+      sqfliteFfiInit();
+      return databaseFactoryFfi;
+    }
+    return databaseFactorySqflitePlugin;
+  }
+
   /// Opens the database, creating the schema if it does not exist yet.
   Future<Database> _openDatabase() async {
-    final factory = _factory ?? databaseFactory;
+    final factory = _resolveFactory();
     final path = _path ?? await _defaultDatabasePath();
 
     return factory.openDatabase(
@@ -155,7 +174,7 @@ class DatabaseService {
   /// Used by the "Reset all data" action in settings and by tests.
   Future<void> deleteDatabase() async {
     await close();
-    final factory = _factory ?? databaseFactory;
+    final factory = _resolveFactory();
     final path = _path ?? await _defaultDatabasePath();
     await factory.deleteDatabase(path);
   }
