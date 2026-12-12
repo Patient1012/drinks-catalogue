@@ -118,21 +118,52 @@ class _AddDrinkScreenState extends State<AddDrinkScreen> {
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 16),
-            // Category
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              decoration: const InputDecoration(
-                labelText: 'Category *',
-                prefixIcon: Icon(Icons.category),
-              ),
-              items: _categories.map((category) {
-                return DropdownMenuItem(value: category, child: Text(category));
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() => _selectedCategory = value);
-                }
-              },
+            Row(
+              children: [
+                Expanded(
+                  // Category
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _selectedCategory,
+                    decoration: const InputDecoration(
+                      labelText: 'Category *',
+                      prefixIcon: Icon(Icons.category),
+                    ),
+                    items: _categories.map((category) {
+                      return DropdownMenuItem(
+                        value: category,
+                        child: Text(category),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _selectedCategory = value);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: TextFormField(
+                    controller: _alcoholController,
+                    decoration: const InputDeclaration(
+                      labelText: 'Alcohol by volume (%)',
+                      hintText: 'eg 35',
+                      prefixIcon: Icons(Icons.straighten),
+                    ),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
+                    final volume = int.tryParse(value);
+                    if (volume == null || volume <= 0) {
+                      return 'Enter a valid volume';
+                    }
+                    return null;
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             // Volume and Retailer row
