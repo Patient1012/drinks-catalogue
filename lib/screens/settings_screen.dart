@@ -65,13 +65,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _saveReviewerNames() async {
     if (_reviewers.length < 2) return;
 
+    final name1 = _reviewer1Controller.text.trim();
+    final name2 = _reviewer2Controller.text.trim();
+    if (name1.isEmpty || name2.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reviewer names cannot be empty')),
+      );
+      return;
+    }
+
     try {
-      final reviewer1 = _reviewers[0].copyWith(
-        name: _reviewer1Controller.text.trim(),
-      );
-      final reviewer2 = _reviewers[1].copyWith(
-        name: _reviewer2Controller.text.trim(),
-      );
+      final reviewer1 = _reviewers[0].copyWith(name: name1);
+      final reviewer2 = _reviewers[1].copyWith(name: name2);
 
       await _reviewerService.updateReviewer(reviewer1);
       await _reviewerService.updateReviewer(reviewer2);

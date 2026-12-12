@@ -245,6 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _searchController.clear();
                       _onCategoryChanged(null);
                     },
+                    onAddDrink: _navigateToAddDrink,
                   )
                 : RefreshIndicator(
                     onRefresh: _loadData,
@@ -348,11 +349,13 @@ class _EmptyState extends StatelessWidget {
   final bool hasSearch;
   final bool hasCategory;
   final VoidCallback onClearFilters;
+  final VoidCallback onAddDrink;
 
   const _EmptyState({
     required this.hasSearch,
     required this.hasCategory,
     required this.onClearFilters,
+    required this.onAddDrink,
   });
 
   @override
@@ -403,12 +406,7 @@ class _EmptyState extends StatelessWidget {
             ] else ...[
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AddDrinkScreen()),
-                  );
-                },
+                onPressed: onAddDrink,
                 icon: const Icon(Icons.add),
                 label: const Text('Add your first drink'),
               ),

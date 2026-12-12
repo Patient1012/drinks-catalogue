@@ -509,7 +509,11 @@ class _ReviewsSection extends StatelessWidget {
             ...reviewersWithoutReview.map(
               (reviewer) => ListTile(
                 leading: CircleAvatar(
-                  child: Text(reviewer.name[0].toUpperCase()),
+                  child: Text(
+                    reviewer.name.isNotEmpty
+                        ? reviewer.name[0].toUpperCase()
+                        : '?',
+                  ),
                 ),
                 title: Text(reviewer.name),
                 onTap: () {
