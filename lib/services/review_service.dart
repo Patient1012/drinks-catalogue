@@ -16,7 +16,7 @@ class ReviewService {
   /// Creates a new [ReviewService] with the given database service.
   ReviewService(this._databaseService);
 
-  /// Convenience constructor using the singleton database service.
+  /// Convenience constructor using the shared database service.
   ReviewService.shared() : _databaseService = databaseService;
 
   /// Gets the database instance.
@@ -25,8 +25,17 @@ class ReviewService {
   /// Creates or updates a review for a drink by a reviewer.
   ///
   /// Uses upsert logic: inserts if not exists, updates if exists.
-  /// Returns the ID of the review.
+  /// Returns the ID of the review. Throws [ArgumentError] if the rating is not
+  /// a valid value (1.0 to 5.0 in 0.5 steps).
   Future<int> upsertReview(Review review) async {
+    if (!Review.isValidRating(review.rating)) {
+      throw ArgumentError.value(
+        review.rating,
+        'rating',
+        'Rating must be between 1.0 and 5.0 in 0.5 increments',
+      );
+    }
+
     final db = await _db;
 
     // Check if review already exists
@@ -117,7 +126,7 @@ class ReviewerService {
   /// Creates a new [ReviewerService] with the given database service.
   ReviewerService(this._databaseService);
 
-  /// Convenience constructor using the singleton database service.
+  /// Convenience constructor using the shared database service.
   ReviewerService.shared() : _databaseService = databaseService;
 
   /// Gets the database instance.

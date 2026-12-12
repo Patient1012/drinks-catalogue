@@ -16,7 +16,7 @@ class DrinkService {
   /// Creates a new [DrinkService] with the given database service.
   DrinkService(this._databaseService);
 
-  /// Convenience constructor using the singleton database service.
+  /// Convenience constructor using the shared database service.
   DrinkService.shared() : _databaseService = databaseService;
 
   /// Gets the database instance.

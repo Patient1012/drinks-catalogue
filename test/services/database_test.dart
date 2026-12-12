@@ -255,6 +255,17 @@ void main() {
     test('returns null for a review that does not exist', () async {
       expect(await reviewService.getReview(drinkId, 2), isNull);
     });
+
+    test('rejects an invalid rating before writing', () async {
+      await expectLater(
+        reviewService.upsertReview(
+          buildReview(drinkId: drinkId, reviewerId: 1, rating: 3.3),
+        ),
+        throwsArgumentError,
+      );
+
+      expect(await reviewService.getReviewsForDrink(drinkId), isEmpty);
+    });
   });
 
   group('Deleting drinks removes associated reviews', () {
